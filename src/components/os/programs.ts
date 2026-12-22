@@ -1,6 +1,6 @@
 import type { ProjectSlug } from '@/content/types';
 
-export const dockPrograms = ['projects', 'about', 'experience', 'terminal', 'browser', 'scripts', 'contact'] as const;
+export const dockPrograms = ['projects', 'about', 'experience', 'terminal', 'browser', 'scripts', 'contact', 'settings'] as const;
 export type DockProgram = (typeof dockPrograms)[number];
 export type ProgramId = DockProgram | 'snake';
 export type WindowKey = ProgramId | `project:${ProjectSlug}`;
@@ -22,6 +22,7 @@ export const programs: Record<ProgramId, ProgramInfo> = {
   browser: { name: 'Browser', tile: 'var(--color-cobalt)', width: 900, height: 600 },
   scripts: { name: 'Scripts', tile: 'var(--color-soft)', width: 780, height: 560 },
   contact: { name: 'Contact', tile: 'var(--color-coral)', width: 520, height: 620 },
+  settings: { name: 'Settings', tile: 'var(--color-warn)', width: 600, height: 620 },
   snake: { name: 'Snake', tile: 'var(--color-deep)', width: 440, height: 520, dark: true },
 };
 

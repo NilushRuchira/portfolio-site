@@ -4,6 +4,7 @@ import * as m from 'motion/react-m';
 import { useEffect, useId, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { LineIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/cn';
+import { useStrings } from '@/lib/i18n';
 import { isPhone, programOf, programs, type WindowKey } from './programs';
 import { useSystem } from './system';
 
@@ -22,11 +23,14 @@ interface WindowProps {
   children: ReactNode;
 }
 
-export function Window({ id, title, isReading, children }: WindowProps) {
+export function Window({ id, title: givenTitle, isReading, children }: WindowProps) {
   const { windows, active, close, minimize, maximize, raise } = useSystem();
   const element = useRef<HTMLElement>(null);
   const titleId = useId();
   const program = programs[programOf(id)];
+  const t = useStrings();
+  // A program's name follows the chosen language; a project keeps its own name.
+  const title = id.startsWith('project:') ? givenTitle : t.programs[programOf(id)];
   const state = windows.find((w) => w.key === id);
   const visible = Boolean(state && !state.minimized);
   const asked = state?.asked ?? 0;
@@ -107,6 +111,7 @@ export function Window({ id, title, isReading, children }: WindowProps) {
       inert={!visible}
       data-active={isActive}
       data-maximized={Boolean(state?.maximized)}
+      data-dark={program.dark || undefined}
       variants={variants}
       initial="closed"
       animate={visible ? 'open' : 'closed'}
@@ -129,19 +134,19 @@ export function Window({ id, title, isReading, children }: WindowProps) {
         <strong id={titleId} className="flex-1 truncate text-[15px]">
           {title}
         </strong>
-        <button type="button" className={control} aria-label={`Minimize ${title}`} title="Minimize" onClick={() => leave(minimize)}>
+        <button type="button" className={control} aria-label={`${t.minimize} ${title}`} title={t.minimize} onClick={() => leave(minimize)}>
           <LineIcon name="minimize" className="w-[15px]" />
         </button>
         <button
           type="button"
           className={cn(control, 'phone:hidden')}
-          aria-label={`${state?.maximized ? 'Restore' : 'Maximize'} ${title}`}
-          title={state?.maximized ? 'Restore' : 'Maximize'}
+          aria-label={`${state?.maximized ? t.restore : t.maximize} ${title}`}
+          title={state?.maximized ? t.restore : t.maximize}
           onClick={() => maximize(id)}
         >
           <LineIcon name={state?.maximized ? 'restore' : 'maximize'} className="w-[15px]" />
         </button>
-        <button type="button" className={cn(control, 'hover:bg-coral hover:text-ink')} aria-label={`Close ${title}`} title="Close" onClick={() => leave(close)}>
+        <button type="button" className={cn(control, 'hover:bg-coral hover:text-ink')} aria-label={`${t.close} ${title}`} title={t.close} onClick={() => leave(close)}>
           <LineIcon name="close" className="w-[15px]" />
         </button>
       </header>

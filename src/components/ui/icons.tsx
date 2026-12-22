@@ -31,6 +31,7 @@ export function LineIcon({ name, className }: { name: keyof typeof shapes; class
 const lime = 'var(--color-lime)';
 const ink = 'var(--color-ink)';
 const cobalt = 'var(--color-cobalt)';
+const warn = 'var(--color-warn)';
 
 export const programIcons = {
   projects: (
@@ -71,6 +72,13 @@ export const programIcons = {
     <Icon>
       <path d="M2 5h20v14H2z" fill="#fff" />
       <path d="m2 6 10 8L22 6" fill="none" stroke={ink} strokeWidth="2" />
+    </Icon>
+  ),
+  settings: (
+    <Icon>
+      <circle cx="12" cy="12" r="9" fill="none" stroke={ink} strokeWidth="3.4" strokeDasharray="3.53 3.54" />
+      <circle cx="12" cy="12" r="7.6" fill={ink} />
+      <circle cx="12" cy="12" r="3" fill={warn} />
     </Icon>
   ),
 } as const;

@@ -88,6 +88,10 @@
       transition-duration: 0.01ms !important;
     }
   }
+  html[data-motion='off'] :is(*, ::before, ::after) {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* The address decides what shows, so this works before any script runs:
@@ -254,4 +258,71 @@ body:has(.desktop:target) .ride {
   50% {
     transform: translateY(6px);
   }
+}
+
+/*
+  Settings. The Settings program writes these attributes on <html>, and a script in the page's head writes them again
+  before anything is drawn. Each one only renames colors, so every utility keeps working.
+*/
+@layer components {
+  /* Dark windows. The terminal and the snake game are dark already. */
+  html[data-theme='dark'] .window:not([data-dark]) {
+    --color-white: #161b3f;
+    --color-mist: #0f1333;
+    --color-slate: #262c58;
+    --color-line: #3b4171;
+    --color-soft: #a9aed0;
+    --color-ink: #eceefb;
+    --color-cobalt: #9aa2ff;
+    color: var(--color-ink);
+    color-scheme: dark;
+  }
+  /* The title bar keeps its own colors. */
+  html[data-theme='dark'] .window:not([data-dark]) > header {
+    --color-ink: #0a0e2a;
+    --color-white: #ffffff;
+    --color-cobalt: #2f3ce0;
+  }
+  /* Bright patches keep dark text. Low specificity, so a text color utility on the same element still wins. */
+  :where(html[data-theme='dark'] .window:not([data-dark])) :is(.bg-lime, .bg-coral, .bg-warn, .bg-alert) {
+    --color-ink: #11163b;
+    --color-white: #ffffff;
+    color: var(--color-ink);
+  }
+  /* A night wallpaper: lime on deep blue. */
+  html[data-theme='dark'] .wallpaper {
+    --color-ink: #d3f256;
+    --color-white: #0a0e2a;
+    --color-cobalt: #ffffff;
+    color: var(--color-ink);
+  }
+
+  html[data-contrast='more'] {
+    --color-soft: #2c3156;
+    --color-line: #6e7391;
+    --color-dim: #d0d3ec;
+  }
+  html[data-theme='dark'][data-contrast='more'] .window:not([data-dark]) {
+    --color-soft: #d6d9f0;
+    --color-line: #7a80b0;
+  }
+
+  html[data-links='underline'] :is(.window, .wallpaper) a {
+    text-decoration-line: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Larger text in windows. Zoom scales the px sizes too, which a root font size would miss. */
+  html[data-text='large'] .window > [data-body] > * {
+    zoom: 1.15;
+  }
+  html[data-text='larger'] .window > [data-body] > * {
+    zoom: 1.3;
+  }
+}
+
+/* Outside the layers, so the wallpaper's own background utilities cannot undo it. */
+html[data-theme='dark'] .desktop,
+html[data-theme='dark'] .wallpaper {
+  background: var(--color-deep);
 }

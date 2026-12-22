@@ -3,12 +3,14 @@
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { useLessMotion } from '@/lib/motion';
+import { useDeviceTheme } from '@/lib/settings';
 import { useSystem } from './system';
 
 /** always: a project page, where the desktop is the page. Otherwise it shows at #desktop. */
 export function DesktopFrame({ always, children }: { always: boolean; children: ReactNode }) {
   const { desktopFocus, boot } = useSystem();
   const lessMotion = useLessMotion();
+  useDeviceTheme();
   return (
     <main
       id="desktop"

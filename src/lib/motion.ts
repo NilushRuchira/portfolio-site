@@ -11,20 +11,33 @@ const changed = 'nilushos:motion';
 const query = '(prefers-reduced-motion: reduce)';
 
 export const systemWantsLess = (): boolean => window.matchMedia(query).matches;
-export const wantsLessMotion = (): boolean => systemWantsLess() && document.documentElement.dataset.motion !== 'on';
+/** system: follow the visitor's system. on and off: their own choice for this site, made here or in Settings. */
+export type MotionChoice = 'system' | 'on' | 'off';
 
-export function allowMotion(allow: boolean): void {
+const motionChoice = (): MotionChoice => {
+  const { motion } = document.documentElement.dataset;
+  return motion === 'on' || motion === 'off' ? motion : 'system';
+};
+
+export const wantsLessMotion = (): boolean => {
+  const choice = motionChoice();
+  return choice === 'off' || (choice === 'system' && systemWantsLess());
+};
+
+export function setMotion(choice: MotionChoice): void {
   const { dataset } = document.documentElement;
-  if (allow) dataset.motion = 'on';
-  else delete dataset.motion;
+  if (choice === 'system') delete dataset.motion;
+  else dataset.motion = choice;
   try {
-    if (allow) localStorage.setItem(key, 'on');
-    else localStorage.removeItem(key);
+    if (choice === 'system') localStorage.removeItem(key);
+    else localStorage.setItem(key, choice);
   } catch {
     // Storage is blocked: the choice lasts until the page is closed.
   }
   window.dispatchEvent(new Event(changed));
 }
+
+export const allowMotion = (allow: boolean): void => setMotion(allow ? 'on' : 'system');
 
 function subscribe(update: () => void): () => void {
   const media = window.matchMedia(query);
@@ -37,4 +50,5 @@ function subscribe(update: () => void): () => void {
 }
 
 export const useSystemWantsLess = (): boolean => useSyncExternalStore(subscribe, systemWantsLess, () => false);
+export const useMotionChoice = (): MotionChoice => useSyncExternalStore(subscribe, motionChoice, () => 'system');
 export const useLessMotion = (): boolean => useSyncExternalStore(subscribe, wantsLessMotion, () => false);

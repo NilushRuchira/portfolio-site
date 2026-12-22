@@ -7,6 +7,7 @@ import { bootLog } from '@/content/boot';
 import { cn } from '@/lib/cn';
 import { wantsLessMotion } from '@/lib/motion';
 import { rainCode } from './code-rain';
+import { canGoFullScreen, pressToGoFullScreen } from './full-screen';
 import { longestWait, whenSiteReady } from './site-ready';
 
 interface BootOverlayProps {
@@ -31,7 +32,8 @@ const wait = (ms: number, signal: AbortSignal) =>
 
 /**
  * Linux starts, then falling code carries the screen into NilushOS. If the page is still loading when the log ends, Linux
- * waits for it, so the desktop appears whole. Skip and Escape go straight to the desktop.
+ * waits for it, so the desktop appears whole. Then a key or a tap starts NilushOS full screen, where the browser can.
+ * Skip and Escape go straight to the desktop.
  */
 export function BootOverlay({ mode, onDesktopFocus, onCovered, onDone }: BootOverlayProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -42,6 +44,7 @@ export function BootOverlay({ mode, onDesktopFocus, onCovered, onDone }: BootOve
   const [logDone, setLogDone] = useState(false);
   const [ready, setReady] = useState(false);
   const [tick, setTick] = useState(0);
+  const [asking, setAsking] = useState(false);
   const waiting = logDone && !ready;
 
   useEffect(() => {
@@ -78,7 +81,13 @@ export function BootOverlay({ mode, onDesktopFocus, onCovered, onDone }: BootOve
         }
         if (mounted) setLogDone(true);
         await siteReady;
-        await wait(calm ? 500 : 420, skipped.signal);
+        if (mounted && canGoFullScreen() && !skipped.signal.aborted) {
+          setAsking(true);
+          skip.current?.blur();
+          await pressToGoFullScreen(skipped.signal, skip.current);
+          if (mounted) setAsking(false);
+          await wait(calm ? 200 : 260, skipped.signal);
+        } else await wait(calm ? 500 : 420, skipped.signal);
       }
       if (!mounted) return;
       if (calm || !canvas.current) uncover();
@@ -107,11 +116,12 @@ export function BootOverlay({ mode, onDesktopFocus, onCovered, onDone }: BootOve
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [printed, logDone, ready]);
+  }, [printed, logDone, ready, asking]);
 
   const progress = Math.round((printed / bootLog.length) * logShare) + (logDone && ready ? 100 - logShare : 0);
   const current = bootLog[printed - 1];
   const dim = 'text-[#6b7099]';
+  const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
   const caret = <span className="ml-1 inline-block h-[1.1em] w-[0.6em] translate-y-[0.2em] animate-[boot-caret_1s_steps(1)_infinite] bg-lime" />;
 
   return (
@@ -119,7 +129,9 @@ export function BootOverlay({ mode, onDesktopFocus, onCovered, onDone }: BootOve
       {showLog && (
         <div className="fixed inset-0 z-[10000] flex flex-col overflow-hidden bg-[#05071a] font-mono text-[clamp(12px,1.05vw,15px)] leading-[1.7] font-medium text-[#d7dae8] [font-variant-ligatures:none]">
           <p className="sr-only" role="status">
-            Linux is starting. NilushOS opens in a moment.
+            {asking
+              ? `NilushOS is ready. ${touch ? 'Tap anywhere' : 'Press any key'} to start it in full screen, or choose Skip.`
+              : 'Linux is starting. NilushOS opens in a moment.'}
           </p>
           {/* A soft glow from the screen's edges, and faint scan lines like an old monitor. */}
           <div
@@ -177,6 +189,12 @@ export function BootOverlay({ mode, onDesktopFocus, onCovered, onDone }: BootOve
                   <span className={dim}>[</span>
                   <b className="font-bold text-[#3be07a] [text-shadow:0_0_10px_#3be07a88]">{'  OK  '}</b>
                   <span className={dim}>]</span> Started nilushos-desktop.service.
+                  {!asking && caret}
+                </div>
+              )}
+              {asking && (
+                <div key="asking" className="mt-[1.7em] animate-[boot-line_.28s_ease-out] font-bold text-lime [text-shadow:0_0_14px_#d3f25688]">
+                  {touch ? 'Tap anywhere' : 'Press any key'} to start NilushOS in full screen
                   {caret}
                 </div>
               )}
@@ -186,8 +204,8 @@ export function BootOverlay({ mode, onDesktopFocus, onCovered, onDone }: BootOve
           <footer aria-hidden="true" className="relative px-[clamp(18px,3vw,40px)] pt-2 pb-[clamp(20px,4vh,36px)] pr-[max(clamp(18px,3vw,40px),120px)]">
             <div className="mb-3 flex items-baseline justify-between gap-4">
               <span className="truncate text-[#a3a8cb]">
-                {logDone ? (ready ? 'Opening NilushOS' : 'Loading the desktop') : current?.at === undefined ? 'Starting services' : 'Loading the kernel'}
-                <span className="text-[#6b7099]"> …</span>
+                {logDone ? (asking ? 'Ready' : ready ? 'Opening NilushOS' : 'Loading the desktop') : current?.at === undefined ? 'Starting services' : 'Loading the kernel'}
+                {!asking && <span className="text-[#6b7099]"> …</span>}
               </span>
               <span className="font-bold text-lime tabular-nums">{progress}%</span>
             </div>

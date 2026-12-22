@@ -18,6 +18,7 @@ const shapes = {
   forward: 'm9 4 8 8-8 8',
   home: 'M4 11 12 4l8 7v9H4z',
   down: 'M12 3v17M5 13l7 7 7-7',
+  chevron: 'm6 9 6 6 6-6',
 } as const;
 
 export function LineIcon({ name, className }: { name: keyof typeof shapes; className?: string }) {

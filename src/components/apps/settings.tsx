@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useMemo, type ReactNode } from 'react';
+import { LineIcon } from '@/components/ui/icons';
 import { pillStyles, subheadStyle } from '@/components/ui/styles';
 import { cn } from '@/lib/cn';
 import { languageNames, useStrings } from '@/lib/i18n';
@@ -41,7 +42,7 @@ function Choice<T extends string>({ legend, hideLegend, value, options, onChange
 
 function Switch({ label, note, checked, onChange }: { label: string; note?: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4">
+    <label className="relative flex cursor-pointer items-center justify-between gap-4">
       <span>
         <span className="block font-semibold">{label}</span>
         {note && <span className="block text-sm text-soft">{note}</span>}
@@ -110,21 +111,25 @@ export function Settings() {
           <label htmlFor={timeZoneId} className="mb-2 block font-semibold">
             {s.timeZone}
           </label>
-          <select
-            id={timeZoneId}
-            value={settings.timeZone}
-            onChange={(event) => updateSettings({ timeZone: event.target.value })}
-            className="min-h-11 w-full rounded-chip bg-white px-3 shadow-[inset_0_0_0_2px_var(--color-line)] focus-visible:shadow-[inset_0_0_0_2px_var(--color-ink)]"
-          >
-            <option value="">
-              {s.automatic} ({zoneName(device)})
-            </option>
-            {zones.map((zone) => (
-              <option key={zone} value={zone}>
-                {zoneName(zone)}
+          {/* Drawn like the segmented controls around it; the list that opens stays the device's own. */}
+          <div className="relative">
+            <select
+              id={timeZoneId}
+              value={settings.timeZone}
+              onChange={(event) => updateSettings({ timeZone: event.target.value })}
+              className="min-h-12 w-full cursor-pointer appearance-none truncate rounded-[24px] bg-mist pr-12 pl-5 font-semibold text-ink transition-colors duration-150 hover:bg-slate [&_option]:bg-white [&_option]:font-normal [&_option]:text-ink"
+            >
+              <option value="">
+                {s.automatic} ({zoneName(device)})
               </option>
-            ))}
-          </select>
+              {zones.map((zone) => (
+                <option key={zone} value={zone}>
+                  {zoneName(zone)}
+                </option>
+              ))}
+            </select>
+            <LineIcon name="chevron" className="pointer-events-none absolute top-1/2 right-5 w-[18px] -translate-y-1/2 text-soft" />
+          </div>
           <p className="mt-2 text-sm text-soft" aria-live="polite">
             {s.timeThere}: <strong className="text-ink tabular-nums">{clock}</strong>
           </p>

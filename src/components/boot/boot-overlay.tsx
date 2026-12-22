@@ -5,6 +5,7 @@ import type { BootMode, DesktopFocus } from '@/components/os/system';
 import { pillStyles } from '@/components/ui/styles';
 import { bootLog } from '@/content/boot';
 import { cn } from '@/lib/cn';
+import { wantsLessMotion } from '@/lib/motion';
 import { rainCode } from './code-rain';
 
 interface BootOverlayProps {
@@ -55,7 +56,7 @@ export function BootOverlay({ mode, onDesktopFocus, onCovered, onDone }: BootOve
     };
 
     const run = async () => {
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const calm = wantsLessMotion();
       if (mode === 'full') {
         for (let i = 0; i < bootLog.length && mounted && !skipped.signal.aborted; i++) {
           setPrinted(i + 1);

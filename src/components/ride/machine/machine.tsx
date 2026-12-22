@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import { NeutralToneMapping, PMREMGenerator, type PerspectiveCamera } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { wantsLessMotion } from '@/lib/motion';
 import type { RideSignal } from '../signal';
 import { createAnimation } from './animate';
 import { createModel } from './model';
@@ -49,7 +50,6 @@ export default function Machine({ signal, fonts, running, onReady }: MachineProp
 function createComputer(fonts: Fonts, shadowSize: number, camera: PerspectiveCamera, signal: RideSignal) {
   const model = createModel(fonts, shadowSize);
   const animation = createAnimation(model, camera, fonts);
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = { x: 0, y: 0 };
   let drawn = false;
 
@@ -66,7 +66,7 @@ function createComputer(fonts: Fonts, shadowSize: number, camera: PerspectiveCam
       if (!width || !height) return false;
       if (signal.takeJump()) animation.jump(signal.progress);
       signal.cameraAt(
-        animation.frame({ progress: signal.progress, pointer, seconds: clock.elapsedTime, delta: Math.min(0.05, delta), width, height, reducedMotion: reduced.matches }),
+        animation.frame({ progress: signal.progress, pointer, seconds: clock.elapsedTime, delta: Math.min(0.05, delta), width, height, reducedMotion: wantsLessMotion() }),
       );
       const isFirst = !drawn;
       drawn = true;

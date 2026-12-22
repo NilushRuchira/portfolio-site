@@ -35,7 +35,7 @@ export function About() {
           ))}
         </ul>
         <h3 className={`${subheadStyle} mt-2.5`}>What I reach for</h3>
-        <dl className="grid gap-3.5">
+        <dl className="reveal-each grid gap-3.5">
           {skillGroups.map((group) => (
             <div key={group.use} className={rowStyle}>
               <dt className="text-soft">{group.use}</dt>

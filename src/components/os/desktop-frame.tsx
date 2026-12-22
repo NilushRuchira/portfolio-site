@@ -2,11 +2,13 @@
 
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
+import { useLessMotion } from '@/lib/motion';
 import { useSystem } from './system';
 
 /** always: a project page, where the desktop is the page. Otherwise it shows at #desktop. */
 export function DesktopFrame({ always, children }: { always: boolean; children: ReactNode }) {
   const { desktopFocus, boot } = useSystem();
+  const lessMotion = useLessMotion();
   return (
     <main
       id="desktop"
@@ -18,7 +20,7 @@ export function DesktopFrame({ always, children }: { always: boolean; children: 
       className="desktop fixed inset-0 z-[2] flex flex-col bg-lime outline-none"
     >
       <LazyMotion features={domAnimation} strict>
-        <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        <MotionConfig reducedMotion={lessMotion ? 'always' : 'never'}>{children}</MotionConfig>
       </LazyMotion>
     </main>
   );

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { profile } from '@/content/profile';
 import { cn } from '@/lib/cn';
+import { restoreMotionChoice } from '@/lib/motion-choice';
 import { siteUrl } from '@/lib/site';
 import { archivo, jetbrainsMono } from './fonts';
 import './globals.css';
@@ -29,8 +30,9 @@ const withoutScripts = `
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={cn(archivo.variable, jetbrainsMono.variable)}>
+    <html lang="en" className={cn(archivo.variable, jetbrainsMono.variable)} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: restoreMotionChoice }} />
         <noscript>
           <style>{withoutScripts}</style>
         </noscript>

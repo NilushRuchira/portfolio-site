@@ -7,18 +7,20 @@ import { pillStyles } from '@/components/ui/styles';
 import { profile } from '@/content/profile';
 import { parts } from '@/content/ride';
 import { cn } from '@/lib/cn';
+import { allowMotion, useLessMotion, useSystemWantsLess, wantsLessMotion } from '@/lib/motion';
+import { Letters } from './letters';
 import { MachineStage } from './machine-stage';
 import { RideSignal } from './signal';
 
 /** One stop for each caption, and a last one inside the monitor. */
 const lastStop = parts.length + 1;
 const isDesktop = () => window.location.hash === '#desktop';
-const prefersLessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The scroll from the hero, through the machine, into its screen. */
 export function Ride({ still }: { still: ReactNode }) {
   const { boot, start } = useSystem();
   const root = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const skip = useRef<HTMLAnchorElement>(null);
   const [signal] = useState(() => new RideSignal());
@@ -27,7 +29,10 @@ export function Ride({ still }: { still: ReactNode }) {
   const [nearEnd, setNearEnd] = useState(false);
   const [heroGone, setHeroGone] = useState(false);
   const [caption, setCaption] = useState(-1);
+  const [passed, setPassed] = useState(0);
   const [visible, setVisible] = useState(true);
+  const systemWantsLess = useSystemWantsLess();
+  const lessMotion = useLessMotion();
   const busy = boot !== 'off';
 
   useEffect(() => {
@@ -43,7 +48,7 @@ export function Ride({ still }: { still: ReactNode }) {
     const arrive = () => {
       arrival = undefined;
       if (isDesktop() || place() < lastStop - 0.1) return;
-      if (live.current && !prefersLessMotion() && signal.shown < lastStop - 0.02) arrival = setTimeout(arrive, 60);
+      if (live.current && !wantsLessMotion() && signal.shown < lastStop - 0.02) arrival = setTimeout(arrive, 60);
       else start('full');
     };
     const follow = () => {
@@ -55,6 +60,9 @@ export function Ride({ still }: { still: ReactNode }) {
       setNearEnd(progress > lastStop - 0.6);
       setHeroGone(progress > 0.3);
       setCaption(Math.abs(progress - near) < 0.4 ? near - 1 : -1);
+      // The name comes apart with the scroll, and back together again.
+      if (progress < 1) heading.current?.style.setProperty('--ride', wantsLessMotion() ? '0' : String(progress));
+      setPassed(Math.floor(progress));
       if (bar.current) bar.current.style.transform = `scaleX(${progress / lastStop})`;
       if (progress > 1) void import('@/components/boot/boot-overlay');
       if (progress > lastStop - 0.03) arrival ??= setTimeout(arrive, 60);
@@ -99,7 +107,7 @@ export function Ride({ still }: { still: ReactNode }) {
   const powerOn = () => {
     if (!root.current) return;
     const step = (root.current.offsetHeight - window.innerHeight) / lastStop;
-    window.scrollTo({ top: step, behavior: prefersLessMotion() ? 'instant' : 'smooth' });
+    window.scrollTo({ top: step, behavior: wantsLessMotion() ? 'instant' : 'smooth' });
   };
 
   return (
@@ -121,8 +129,11 @@ export function Ride({ still }: { still: ReactNode }) {
               Skip to desktop
             </a>
           </div>
-          <h1 className="mt-[clamp(14px,3vh,34px)] -ml-[.05em] text-[13.2vw] leading-[.95] font-extrabold tracking-[-0.055em] whitespace-nowrap compact:mt-[22px] compact:text-[23vw] compact:leading-[.86] compact:whitespace-normal">
-            {profile.name}
+          <h1
+            ref={heading}
+            className="mt-[clamp(14px,3vh,34px)] -ml-[.05em] text-[13.2vw] leading-[.95] font-extrabold tracking-[-0.055em] whitespace-nowrap compact:mt-[22px] compact:text-[23vw] compact:leading-[.86] compact:whitespace-normal"
+          >
+            <Letters text={profile.name} className="fly-letter" />
           </h1>
         </div>
 
@@ -140,14 +151,16 @@ export function Ride({ still }: { still: ReactNode }) {
           <section
             key={part.id}
             className={cn(
-              'caption absolute top-1/2 left-[max(5vw,20px)] w-[min(32vw,440px)] text-white ease-out-expo compact:top-auto compact:right-5 compact:bottom-[9vh] compact:w-auto',
-              caption === i
-                ? '-translate-y-1/2 [transition:opacity_.4s,translate_.8s] compact:translate-y-0'
-                : 'invisible translate-y-[calc(-50%+40px)] opacity-0 [transition:opacity_.3s,translate_.6s,visibility_0s_.3s] compact:translate-y-10',
+              'caption absolute top-1/2 left-[max(5vw,20px)] w-[min(32vw,440px)] -translate-y-1/2 text-white compact:top-auto compact:right-5 compact:bottom-[9vh] compact:w-auto compact:translate-y-0',
+              caption !== i && 'invisible [transition:visibility_0s_.45s]',
             )}
+            // Captions already read leave upwards, those to come wait below. Between two stops, the scroll says which is which.
+            data-place={caption === i ? 'here' : i < passed ? 'above' : 'below'}
           >
-            <h2 className="text-caption font-extrabold tracking-[-0.05em] compact:text-[clamp(46px,14vw,90px)]">{part.heading}</h2>
-            <p className="mt-5 max-w-[24em] text-[clamp(18px,1.5vw,22px)] leading-[1.45] compact:mt-3 compact:text-lg">{part.body}</p>
+            <h2 className="text-caption font-extrabold tracking-[-0.05em] compact:text-[clamp(46px,14vw,90px)]">
+              <Letters text={part.heading} className="roll-letter" />
+            </h2>
+            <p className="roll-text mt-5 max-w-[24em] text-[clamp(18px,1.5vw,22px)] leading-[1.45] compact:mt-3 compact:text-lg">{part.body}</p>
           </section>
         ))}
 
@@ -162,6 +175,15 @@ export function Ride({ still }: { still: ReactNode }) {
           Scroll to power on
           <LineIcon name="down" />
         </button>
+        {systemWantsLess && !inside && (
+          <button
+            type="button"
+            onClick={() => allowMotion(lessMotion)}
+            className={cn(pillStyles.white, 'absolute! right-[max(5vw,20px)] bottom-[clamp(18px,4vh,40px)] compact:right-5 compact:bottom-[calc(clamp(18px,4vh,40px)+56px)] compact:left-5 compact:justify-self-start')}
+          >
+            {lessMotion ? 'Turn on animations' : 'Turn off animations'}
+          </button>
+        )}
         <a
           href="#desktop"
           className={cn(pillStyles.lime, 'absolute! top-[clamp(20px,3.2vh,36px)] right-[max(5vw,20px)]', !inside && 'invisible opacity-0')}

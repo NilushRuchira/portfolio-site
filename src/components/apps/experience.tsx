@@ -21,7 +21,7 @@ export function Experience() {
           const before = countMonths(first.start, job.start) - 1;
           const months = countMonths(job.start, job.end);
           return (
-            <li key={job.start} className="grid gap-[9px] border-t-2 border-ink pt-3.5 pb-5">
+            <li key={job.start} className="reveal grid gap-[9px] border-t-2 border-ink pt-3.5 pb-5">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3.5 gap-y-0.5 @min-[560px]:grid-cols-[auto_minmax(0,1fr)_auto]">
                 <h3 className={subheadStyle}>{job.title}</h3>
                 <p className="text-[15px] text-soft @max-[560px]:col-span-2 @max-[560px]:row-start-2">
@@ -31,7 +31,7 @@ export function Experience() {
               </div>
               <div aria-hidden="true" className="relative h-4 rounded-sm bg-mist">
                 <div
-                  className={`absolute inset-y-0 rounded-sm ${job.end ? 'bg-ink' : 'bg-coral'}`}
+                  className={`reveal-bar absolute inset-y-0 rounded-sm ${job.end ? 'bg-ink' : 'bg-coral'}`}
                   style={{ left: `${(before / total) * 100}%`, width: `${Math.max(2, Math.min(100 - (before / total) * 100, (months / total) * 100))}%` }}
                 />
               </div>

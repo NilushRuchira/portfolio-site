@@ -1,5 +1,5 @@
-import { MathUtils, Vector3, type PerspectiveCamera } from 'three';
-import { caseSize, type MachineModel } from './model';
+import { MathUtils, Quaternion, Vector3, type PerspectiveCamera } from 'three';
+import { caseSize, sparkHeight, type MachineModel } from './model';
 import { partShot, screenShot, stops, type Shot } from './stops';
 import type { Fonts } from './textures';
 
@@ -28,6 +28,10 @@ export function createAnimation(model: MachineModel, camera: PerspectiveCamera, 
   const sway = { x: 0, y: 0 };
   let shown = 0;
   let spin = 0;
+  /** Stops per second, smoothed. Fast scrolling banks the camera, spins the fans and hurries the sparks. */
+  let speed = 0;
+  const tumble = new Quaternion();
+  const upright = new Vector3(0.25, 1, 0.1).normalize();
 
   const shotAt = (index: number, aspect: number): Shot => {
     if (index < lastStop) return partShot(index, aspect);
@@ -73,6 +77,7 @@ export function createAnimation(model: MachineModel, camera: PerspectiveCamera, 
     camera.position.x += sway.x * distance * 0.05 * calm;
     camera.position.y = Math.max(0.3, camera.position.y - sway.y * distance * 0.035 * calm);
     camera.lookAt(target);
+    camera.rotateZ(MathUtils.clamp(speed * 0.045, -0.13, 0.13) * calm * smooth(0.05, 0.4, shown));
     camera.setViewOffset(width, height, lerp(a.shiftX, b.shiftX, between) * width, lerp(a.shiftY, b.shiftY, between) * height, width, height);
   };
 
@@ -83,11 +88,14 @@ export function createAnimation(model: MachineModel, camera: PerspectiveCamera, 
     },
     frame(input: FrameInput): number {
       const { progress, seconds, delta, reducedMotion } = input;
+      const before = shown;
       shown = reducedMotion ? Math.round(progress) : lerp(shown, progress, 1 - Math.exp(-delta * 7));
+      const now = reducedMotion || delta <= 0 ? 0 : (shown - before) / delta;
+      speed = lerp(speed, now, 1 - Math.exp(-delta * 6));
       poseCamera(input);
 
       const power = smooth(0.12, 0.8, shown);
-      if (!reducedMotion) spin += delta * power * 9;
+      if (!reducedMotion) spin += delta * power * (9 + Math.min(24, Math.abs(speed) * 14));
       model.fans.forEach((fan, i) => {
         fan.rotation.z = spin * (i % 2 ? 1 : -1) + i;
       });
@@ -111,6 +119,8 @@ export function createAnimation(model: MachineModel, camera: PerspectiveCamera, 
         const out = comeOut * (1 - goBack);
         group.position.lerpVectors(rest.position, focus.position, out);
         group.quaternion.slerpQuaternions(rest.rotation, focus.rotation, out);
+        // Half way out, a part is turned the most. At rest and in front of the camera it is straight.
+        if (!reducedMotion) group.quaternion.premultiply(tumble.setFromAxisAngle(upright, Math.sin(out * Math.PI) * (stop % 2 ? 0.95 : -0.95)));
         if (!reducedMotion && !stays && out > 0.5) group.position.y += Math.sin(seconds * 1.3 + delay * 20) * 0.025 * out;
       }
 
@@ -121,6 +131,17 @@ export function createAnimation(model: MachineModel, camera: PerspectiveCamera, 
         pulse.visible = wire > 0.1;
         pulse.scale.setScalar(wire);
       });
+      const { sparks } = model;
+      sparks.material.opacity = reducedMotion ? 0 : smooth(0.4, 0.9, shown) * (1 - smooth(5.3, 5.8, shown)) * 0.85;
+      sparks.visible = sparks.material.opacity > 0.01;
+      if (sparks.visible) {
+        const places = sparks.geometry.getAttribute('position');
+        for (let i = 0; i < places.count; i++) {
+          const y = places.getY(i) + delta * (0.12 + (i % 7) * 0.05 + speed * 1.6);
+          places.setY(i, MathUtils.euclideanModulo(y, sparkHeight));
+        }
+        places.needsUpdate = true;
+      }
       drawScreen(seconds, smooth(4.6, 5.7, shown));
       return shown;
     },

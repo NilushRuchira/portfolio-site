@@ -83,9 +83,7 @@
     min-width: 0;
   }
   @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
+    html:not([data-motion='on']) :is(*, ::before, ::after) {
       animation: none !important;
       transition-duration: 0.01ms !important;
     }
@@ -163,6 +161,84 @@ body:has(.desktop:target) .ride {
       width: min(69.3svh, 154vw);
       transform: translate(-38.7%, -50%);
     }
+  }
+}
+
+@layer components {
+  /* The name on the first screen: every letter flies off its own way. --ride is the scroll, --i the letter. */
+  .fly-letter {
+    --way: calc(var(--i) - 6);
+    --turn: sin(var(--i) * 2.4);
+    display: inline-block;
+    transform: translate(calc(var(--ride, 0) * var(--way) * 16vw), calc(var(--ride, 0) * (-95vh - var(--turn) * 75vh))) rotate(calc(var(--ride, 0) * var(--turn) * 260deg));
+    opacity: calc(1 - var(--ride, 0) * 4.5);
+  }
+
+  /* Caption headings roll through a slot, letter by letter. */
+  .caption h2 {
+    overflow: visible clip;
+    padding-block: 0.04em 0.18em;
+    margin-bottom: -0.18em;
+  }
+  .roll-letter {
+    display: inline-block;
+    transition: transform 0.4s cubic-bezier(0.5, 0, 0.75, 0) calc(var(--i) * 8ms);
+  }
+  .roll-text {
+    transition:
+      opacity 0.25s,
+      transform 0.4s;
+  }
+  [data-place='above'] .roll-letter {
+    transform: translateY(-125%) rotate(-8deg);
+  }
+  [data-place='below'] .roll-letter {
+    transform: translateY(125%) rotate(8deg);
+  }
+  [data-place='above'] .roll-text {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+  [data-place='below'] .roll-text {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  [data-place='here'] .roll-letter {
+    transition: transform 0.85s var(--ease-out-expo) calc(var(--i) * 32ms + 60ms);
+  }
+  [data-place='here'] .roll-text {
+    transition:
+      opacity 0.5s 0.28s,
+      transform 0.9s var(--ease-out-expo) 0.28s;
+  }
+
+  /* Inside windows, things rise as they scroll into view. Browsers without scroll timelines show them in place. */
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .reveal-each > * {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .reveal-bar {
+      transform-origin: 0 50%;
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    /* No fading: a half-scrolled row must stay readable. */
+    transform: translateY(44px) scale(0.94);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
   }
 }
 

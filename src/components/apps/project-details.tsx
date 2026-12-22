@@ -31,7 +31,7 @@ export function ProjectDetails({ project, isPage }: { project: Project; isPage: 
           className="block h-[clamp(180px,40cqw,380px)] w-full object-contain object-[right_bottom]"
         />
       </div>
-      <div className="grid gap-5 px-7 pt-7 phone:px-5">
+      <div className="reveal-each grid gap-5 px-7 pt-7 phone:px-5">
         <Title className={titleStyle}>{project.name}</Title>
         <p className={`${leadStyle} max-w-[36em]`}>{project.summary}</p>
         <dl className="grid grid-cols-2 gap-5">

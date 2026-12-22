@@ -1,5 +1,7 @@
 import {
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CanvasTexture,
   CatmullRomCurve3,
   CylinderGeometry,
@@ -16,6 +18,8 @@ import {
   Path,
   PlaneGeometry,
   PointLight,
+  Points,
+  PointsMaterial,
   Quaternion,
   ShadowMaterial,
   Shape,
@@ -23,7 +27,6 @@ import {
   TorusGeometry,
   TubeGeometry,
   Vector3,
-  type BufferGeometry,
   type Material,
   type MeshStandardMaterialParameters,
   type Object3D,
@@ -56,6 +59,8 @@ export interface MachineModel {
   fans: Group[];
   pulses: Mesh[];
   cable: CatmullRomCurve3;
+  /** Bits of data drifting round the machine. */
+  sparks: Points<BufferGeometry, PointsMaterial>;
   glass: Mesh<BufferGeometry, MeshPhysicalMaterial>;
   glow: MeshStandardMaterial;
   board: MeshStandardMaterial;
@@ -66,6 +71,8 @@ export interface MachineModel {
 }
 
 export const caseSize = { width: 4.5, height: 4.7, depth: 2.2 } as const;
+/** Sparks that rise past this start again at the floor. */
+export const sparkHeight = 6.5;
 const boardZ = -0.93;
 
 const box = (w: number, h: number, d: number, radius = 0.03) => new RoundedBoxGeometry(w, h, d, 3, Math.min(radius, w / 2.01, h / 2.01, d / 2.01));
@@ -333,6 +340,15 @@ export function createModel(fonts: Fonts, shadowSize: number): MachineModel {
     return pulse;
   });
 
+  const sparkPlaces = new Float32Array(180 * 3);
+  for (let i = 0; i < sparkPlaces.length; i += 3) sparkPlaces.set([Math.random() * 11 - 3.5, Math.random() * sparkHeight, Math.random() * 6 - 1], i);
+  const sparks = new Points(
+    new BufferGeometry().setAttribute('position', new BufferAttribute(sparkPlaces, 3)),
+    new PointsMaterial({ color: palette.lime, size: 0.035, transparent: true, opacity: 0, depthWrite: false }),
+  );
+  sparks.frustumCulled = false;
+  root.add(sparks);
+
   const floor = new Mesh(new PlaneGeometry(60, 40), new ShadowMaterial({ opacity: 0.26, color: palette.deep }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
@@ -344,6 +360,7 @@ export function createModel(fonts: Fonts, shadowSize: number): MachineModel {
     fans,
     pulses,
     cable,
+    sparks,
     glass,
     glow: m.glow,
     board,

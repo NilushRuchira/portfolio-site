@@ -9,7 +9,7 @@ export function ProjectList() {
     <div className="p-6">
       <ul className="grid grid-cols-2 gap-x-3.5 gap-y-5 @min-[560px]:gap-x-5 @min-[560px]:gap-y-6">
         {projects.map((project) => (
-          <li key={project.slug}>
+          <li key={project.slug} className="reveal">
             <ProjectLink slug={project.slug} className="group grid content-start gap-0.5">
               <Image
                 src={project.image.src}

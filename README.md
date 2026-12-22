@@ -116,7 +116,8 @@ public/
 - **The address decides what shows.** `#desktop` shows the desktop, anything else the ride. This is CSS `:target`, so it works before scripts load. `/work/<project>` opens the desktop with that project maximized.
 - **The machine loads late.** A still picture shows first. With a mouse the 3D version loads once the page is idle; on a phone, at the first touch or scroll. It pauses when it is off screen. Without WebGL the picture stays and everything else works.
 - **Changing the machine.** Camera stops are in `machine/stops.ts`. The pictures `public/images/machine-wide.webp` and `machine-tall.webp` must match the first stop, so retake them if you change it.
-- **Reduced motion.** The camera steps between stops instead of flying, fans stand still and the falling code is skipped.
+- **Scroll animation.** Letters, captions and window reveals are in `src/app/globals.css`, under `.fly-letter`, `.roll-letter` and `.reveal`. The machine's movement is in `machine/animate.ts`.
+- **Reduced motion.** Windows asks for it when Animation effects are off. Those visitors see a "Turn on animations" button on the first screen. Until they press it, the camera steps between stops instead of flying, fans stand still and the falling code is skipped.
 - **Visitors' scripts** run in a worker with its own security policy, set in `next.config.ts`: they cannot reach the page or the network, and a script that hangs is stopped after 5 seconds. Their files stay in their own browser.
 - **The browser window** can only show sites that allow it. Many do not, so each page has an "Open in a new tab" button.
 - **Colors, type and spacing tokens** are at the top of `src/app/globals.css`.

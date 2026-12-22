@@ -14,6 +14,7 @@ const interactive = {
   terminal: dynamic(() => import('@/components/apps/terminal').then((m) => m.Terminal), { ssr: false, loading: Loading }),
   browser: dynamic(() => import('@/components/apps/browser').then((m) => m.Browser), { ssr: false, loading: Loading }),
   scripts: dynamic(() => import('@/components/apps/scripts').then((m) => m.Scripts), { ssr: false, loading: Loading }),
+  settings: dynamic(() => import('@/components/apps/settings').then((m) => m.Settings), { ssr: false, loading: Loading }),
   snake: dynamic(() => import('@/components/apps/snake').then((m) => m.Snake), { ssr: false, loading: Loading }),
 } as const;
 

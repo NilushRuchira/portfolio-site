@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { profile } from '@/content/profile';
 import { cn } from '@/lib/cn';
 import { restoreMotionChoice } from '@/lib/motion-choice';
+import { restoreSettings } from '@/lib/settings-choice';
 import { siteUrl } from '@/lib/site';
 import { archivo, jetbrainsMono } from './fonts';
 import './globals.css';
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={cn(archivo.variable, jetbrainsMono.variable)} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: restoreMotionChoice }} />
+        <script dangerouslySetInnerHTML={{ __html: restoreMotionChoice + restoreSettings }} />
         <noscript>
           <style>{withoutScripts}</style>
         </noscript>

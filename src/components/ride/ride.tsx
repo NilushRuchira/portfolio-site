@@ -16,8 +16,11 @@ import { RideSignal } from './signal';
 const lastStop = parts.length + 1;
 const isDesktop = () => window.location.hash === '#desktop';
 
-/** The scroll from the hero, through the machine, into its screen. */
-export function Ride({ still }: { still: ReactNode }) {
+/**
+ * The scroll from the hero, through the machine, into its screen.
+ * Without the intro, Linux starts as soon as the page loads, and again after each shut down.
+ */
+export function Ride({ still, intro = true }: { still: ReactNode; intro?: boolean }) {
   const { boot, start } = useSystem();
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -79,9 +82,14 @@ export function Ride({ still }: { still: ReactNode }) {
   }, [busy, signal, start]);
 
   useEffect(() => {
+    if (!intro && !isDesktop()) start('full');
+  }, [intro, start]);
+
+  useEffect(() => {
     window.history.scrollRestoration = 'manual';
     const onHash = () => {
       if (isDesktop()) return document.getElementById('desktop')?.focus({ preventScroll: true });
+      if (!intro) return start('full');
       // Shut down, or the back button: begin again from the top.
       window.scrollTo({ top: 0, behavior: 'instant' });
       signal.restart();
@@ -91,7 +99,7 @@ export function Ride({ still }: { still: ReactNode }) {
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
-  }, [signal]);
+  }, [intro, signal, start]);
 
   useEffect(() => {
     if (!root.current) return;
@@ -137,7 +145,7 @@ export function Ride({ still }: { still: ReactNode }) {
           </h1>
         </div>
 
-        <MachineStage signal={signal} running={visible && !busy} still={still} onLive={onLive} />
+        <MachineStage signal={signal} running={intro && visible && !busy} still={still} onLive={onLive} />
 
         <div
           aria-hidden="true"
@@ -194,6 +202,15 @@ export function Ride({ still }: { still: ReactNode }) {
           <div ref={bar} className={cn('h-full origin-left', inside ? 'bg-lime' : 'bg-cobalt')} style={{ transform: 'scaleX(0)' }} />
         </div>
       </div>
+      {!intro && (
+        <>
+          {/* Black from the first paint, so the hero never shows before Linux starts. Without scripts there is no Linux to wait for. */}
+          <div aria-hidden="true" className="boot-cover fixed inset-0 z-[9999] bg-black" />
+          <noscript>
+            <style>{'.boot-cover{display:none}'}</style>
+          </noscript>
+        </>
+      )}
     </main>
   );
 }

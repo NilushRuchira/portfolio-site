@@ -254,6 +254,19 @@ body:has(.desktop:target) .ride {
   }
 }
 
+@keyframes boot-line {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+@keyframes boot-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
 @keyframes nod {
   50% {
     transform: translateY(6px);

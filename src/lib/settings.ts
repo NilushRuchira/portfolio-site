@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
-import { clockStyles, defaultSettings, languages, settingsKey, textSizes, themes, type Language, type Settings } from './settings-choice';
+import { clockStyles, defaultSettings, languages, settingsKey, styles, textSizes, themes, type Language, type Settings } from './settings-choice';
 
 const changed = 'nilushos:settings';
 const darkQuery = '(prefers-color-scheme: dark)';
@@ -29,6 +29,7 @@ function read(): Settings {
   return {
     language: oneOf(languages, stored.language, d.language),
     theme: oneOf(themes, stored.theme, d.theme),
+    style: oneOf(styles, stored.style, d.style),
     timeZone: typeof stored.timeZone === 'string' && stored.timeZone && isTimeZone(stored.timeZone) ? stored.timeZone : d.timeZone,
     clock: oneOf(clockStyles, stored.clock, d.clock),
     textSize: oneOf(textSizes, stored.textSize, d.textSize),
@@ -50,6 +51,7 @@ function toggle(name: string, value: string | false): void {
 export function applySettings(settings: Settings): void {
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && window.matchMedia(darkQuery).matches);
   toggle('theme', dark && 'dark');
+  toggle('style', settings.style !== 'classic' && settings.style);
   toggle('contrast', settings.contrast && 'more');
   toggle('links', settings.underlineLinks && 'underline');
   toggle('text', settings.textSize !== 'default' && settings.textSize);

@@ -46,7 +46,9 @@ export function Window({ id, title: givenTitle, isReading, children }: WindowPro
 
   const leave = (action: (key: WindowKey) => void) => {
     action(id);
-    document.getElementById(`dock-${programOf(id)}`)?.focus();
+    // On a phone some programs sit behind More, so focus goes there instead.
+    const button = document.getElementById(`dock-${programOf(id)}`);
+    (button?.offsetParent ? button : document.getElementById('dock-more'))?.focus();
   };
 
   /**
@@ -118,7 +120,7 @@ export function Window({ id, title: givenTitle, isReading, children }: WindowPro
       exit="closed"
       onPointerDown={() => raise(id)}
       onFocus={() => raise(id)}
-      className={cn('window group flex-col overflow-hidden rounded-window shadow-window outline-none data-[maximized=true]:rounded-none phone:rounded-none phone:shadow-none', program.dark ? 'bg-deep' : 'bg-white')}
+      className={cn('window group flex-col overflow-clip rounded-window shadow-window outline-none data-[maximized=true]:rounded-none phone:rounded-none phone:shadow-none', program.dark ? 'bg-deep' : 'bg-white')}
       style={{ '--w': `${program.width}px`, '--h': `${program.height}px`, '--slot': state?.slot ?? 0, zIndex: state?.z ?? 0 } as CSSProperties}
     >
       <header

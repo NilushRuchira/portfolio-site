@@ -265,8 +265,8 @@ body:has(.desktop:target) .ride {
   before anything is drawn. Each one only renames colors, so every utility keeps working.
 */
 @layer components {
-  /* Dark windows. The terminal and the snake game are dark already. */
-  html[data-theme='dark'] .window:not([data-dark]) {
+  /* Dark windows in the classic style. The terminal and the snake game are dark already. */
+  html[data-theme='dark']:not([data-style]) .window:not([data-dark]) {
     --color-white: #161b3f;
     --color-mist: #0f1333;
     --color-slate: #262c58;
@@ -278,22 +278,87 @@ body:has(.desktop:target) .ride {
     color-scheme: dark;
   }
   /* The title bar keeps its own colors. */
-  html[data-theme='dark'] .window:not([data-dark]) > header {
+  html[data-theme='dark']:not([data-style]) .window:not([data-dark]) > header {
     --color-ink: #0a0e2a;
     --color-white: #ffffff;
     --color-cobalt: #2f3ce0;
   }
-  /* Bright patches keep dark text. Low specificity, so a text color utility on the same element still wins. */
-  :where(html[data-theme='dark'] .window:not([data-dark])) :is(.bg-lime, .bg-coral, .bg-warn, .bg-alert) {
-    --color-ink: #11163b;
-    --color-white: #ffffff;
-    color: var(--color-ink);
-  }
   /* A night wallpaper: lime on deep blue. */
-  html[data-theme='dark'] .wallpaper {
+  html[data-theme='dark']:not([data-style]) .wallpaper {
     --color-ink: #d3f256;
     --color-white: #0a0e2a;
     --color-cobalt: #ffffff;
+    color: var(--color-ink);
+  }
+
+  /*
+    Styles. Native takes the device's own font, neutral greys and accent colour. Glass is frosted, see-through panes
+    over a soft colour wash, the way phones draw their menus. Each has a light and a dark side.
+  */
+  html:is([data-style='native'], [data-style='glass']) {
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
+  }
+  html[data-style='native'] {
+    --color-ink: #1f1f1f;
+    --color-deep: #202020;
+    --color-mist: #f3f3f3;
+    --color-slate: #e6e6e6;
+    --color-line: #d1d1d1;
+    --color-soft: #5f5f5f;
+    --color-dim: #9e9e9e;
+    --color-cobalt: #0067c0;
+    --color-lime: #cfe4ff;
+    --radius-window: 8px;
+    --radius-dock: 12px;
+    --radius-card: 6px;
+  }
+  @supports (color: AccentColor) {
+    html[data-style='native'] {
+      --color-cobalt: AccentColor;
+    }
+  }
+  html[data-style='native'][data-theme='dark'] :is(.window:not([data-dark]), .wallpaper) {
+    --color-white: #2b2b2b;
+    --color-mist: #202020;
+    --color-slate: #3a3a3a;
+    --color-line: #454545;
+    --color-soft: #c5c5c5;
+    --color-ink: #f3f3f3;
+    --color-cobalt: #4cc2ff;
+    color: var(--color-ink);
+    color-scheme: dark;
+  }
+
+  html[data-style='glass'] {
+    --color-ink: #1c1c1e;
+    --color-deep: #101018;
+    --color-mist: rgb(120 120 128 / 0.16);
+    --color-slate: rgb(120 120 128 / 0.26);
+    --color-line: rgb(60 60 67 / 0.2);
+    --color-soft: #5c5c63;
+    --color-dim: rgb(60 60 67 / 0.45);
+    --color-cobalt: #007aff;
+    --radius-window: 24px;
+    --radius-dock: 30px;
+    --radius-card: 14px;
+    --radius-chip: 12px;
+  }
+  html[data-style='glass'][data-theme='dark'] :is(.window:not([data-dark]), .wallpaper) {
+    --color-white: #2c2c2e;
+    --color-mist: rgb(118 118 128 / 0.24);
+    --color-slate: rgb(118 118 128 / 0.36);
+    --color-line: rgb(255 255 255 / 0.16);
+    --color-soft: #aeaeb2;
+    --color-ink: #f5f5f7;
+    --color-cobalt: #0a84ff;
+    color: var(--color-ink);
+    color-scheme: dark;
+  }
+
+  /* Bright patches keep dark text in every dark style. Low specificity, so a text color utility on the same element still wins. */
+  :where(html[data-theme='dark']) :where(.window:not([data-dark]), .wallpaper) :is(.bg-lime, .bg-coral, .bg-warn, .bg-alert) {
+    --color-ink: #11163b;
+    --color-white: #ffffff;
     color: var(--color-ink);
   }
 
@@ -322,7 +387,165 @@ body:has(.desktop:target) .ride {
 }
 
 /* Outside the layers, so the wallpaper's own background utilities cannot undo it. */
-html[data-theme='dark'] .desktop,
-html[data-theme='dark'] .wallpaper {
+html[data-theme='dark']:not([data-style]) .desktop,
+html[data-theme='dark']:not([data-style]) .wallpaper {
   background: var(--color-deep);
+}
+
+/*
+  The parts of each style that set a surface rather than a colour name. Outside the layers, so the background,
+  colour and shadow utilities on the top bar, dock and windows cannot undo them. Corners come from the radius
+  names above instead, so a maximized window and a phone keep their square corners.
+*/
+
+/* Native */
+html[data-style='native'] :is(.desktop, .wallpaper) {
+  background:
+    radial-gradient(ellipse at 70% 110%, #7fb2ff 0, transparent 55%),
+    radial-gradient(ellipse at 10% 0%, #d6e6ff 0, transparent 60%),
+    #eaf1fb;
+}
+html[data-style='native'][data-theme='dark'] :is(.desktop, .wallpaper) {
+  background:
+    radial-gradient(ellipse at 70% 110%, #12366e 0, transparent 55%),
+    radial-gradient(ellipse at 10% 0%, #1c2433 0, transparent 60%),
+    #101318;
+}
+html[data-style='native'] .topbar,
+html[data-style='native'] .dock {
+  --focus: var(--color-cobalt);
+  --color-lime: var(--color-cobalt);
+  background: rgb(243 243 243 / 0.85);
+  color: #1f1f1f;
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+html[data-style='native'] .topbar {
+  --color-white: #1f1f1f;
+}
+html[data-style='native'][data-theme='dark'] .topbar,
+html[data-style='native'][data-theme='dark'] .dock {
+  background: rgb(32 32 32 / 0.85);
+  color: #f3f3f3;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+html[data-style='native'][data-theme='dark'] .topbar {
+  --color-white: #f3f3f3;
+}
+html[data-style='native'] .dock button::after {
+  background: var(--color-cobalt);
+}
+html[data-style='native'] .window > header {
+  --focus: var(--color-cobalt);
+  background: var(--color-mist);
+  color: var(--color-soft);
+  border-bottom: 1px solid var(--color-line);
+}
+html[data-style='native'] .window[data-active='true'] > header {
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+html[data-style='native'] .window[data-dark] > header {
+  --color-mist: #2b2b2b;
+  --color-white: #202020;
+  --color-line: #3a3a3a;
+  --color-ink: #f3f3f3;
+  --color-soft: #b0b0b0;
+}
+
+/* Glass */
+html[data-style='glass'] :is(.desktop, .wallpaper) {
+  background:
+    radial-gradient(circle at 12% 18%, #ffb8d0 0, transparent 42%),
+    radial-gradient(circle at 88% 12%, #9fd3ff 0, transparent 44%),
+    radial-gradient(circle at 72% 88%, #c9b6ff 0, transparent 48%),
+    radial-gradient(circle at 18% 92%, #a8f0d4 0, transparent 44%),
+    #f3f0fb;
+}
+html[data-style='glass'][data-theme='dark'] :is(.desktop, .wallpaper) {
+  background:
+    radial-gradient(circle at 12% 18%, #6a1f55 0, transparent 42%),
+    radial-gradient(circle at 88% 12%, #123f7a 0, transparent 44%),
+    radial-gradient(circle at 72% 88%, #3d2a85 0, transparent 48%),
+    radial-gradient(circle at 18% 92%, #0d4f45 0, transparent 44%),
+    #0b0b14;
+}
+html[data-style='glass'] .topbar,
+html[data-style='glass'] .dock {
+  --focus: var(--color-cobalt);
+  --color-lime: var(--color-cobalt);
+  background: rgb(255 255 255 / 0.38);
+  color: #1c1c1e;
+  backdrop-filter: blur(30px) saturate(180%);
+}
+html[data-style='glass'] .topbar {
+  --color-white: #1c1c1e;
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.5);
+}
+html[data-style='glass'] .dock {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    0 12px 40px -8px rgb(0 0 0 / 0.25);
+}
+html[data-style='glass'][data-theme='dark'] .topbar,
+html[data-style='glass'][data-theme='dark'] .dock {
+  --color-lime: #0a84ff;
+  background: rgb(28 28 34 / 0.45);
+  color: #f5f5f7;
+}
+html[data-style='glass'][data-theme='dark'] .topbar {
+  --color-white: #f5f5f7;
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.1);
+}
+html[data-style='glass'][data-theme='dark'] .dock {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    0 12px 40px -8px rgb(0 0 0 / 0.5);
+}
+html[data-style='glass'] .dock button::after {
+  background: currentColor;
+  opacity: 0.6;
+}
+html[data-style='glass'] .window {
+  background: rgb(255 255 255 / 0.5);
+  backdrop-filter: blur(40px) saturate(180%);
+}
+html[data-style='glass'][data-theme='dark'] .window {
+  background: rgb(30 30 36 / 0.55);
+}
+html[data-style='glass'] .window[data-dark] {
+  background: rgb(10 10 20 / 0.72);
+}
+html[data-style='glass'] .window > header {
+  --focus: var(--color-cobalt);
+  background: transparent;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-line);
+}
+html[data-style='glass'] .window:not([data-active='true']) > header {
+  color: var(--color-soft);
+}
+html[data-style='glass'] .window[data-dark] > header {
+  --color-ink: #f5f5f7;
+  --color-soft: #aeaeb2;
+  --color-line: rgb(255 255 255 / 0.14);
+}
+
+/* Lighter shadows than the classic ink outline. Phones and maximized windows have none. */
+@media (min-width: 720px) {
+  html[data-style='native'] .window:not([data-maximized='true']) {
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.1),
+      0 16px 40px -8px rgb(0 0 0 / 0.28);
+  }
+  html[data-style='glass'] .window:not([data-maximized='true']) {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.55),
+      0 24px 60px -12px rgb(0 0 0 / 0.3);
+  }
+  html[data-style='glass'][data-theme='dark'] .window:not([data-maximized='true']) {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.12),
+      0 24px 60px -12px rgb(0 0 0 / 0.6);
+  }
 }

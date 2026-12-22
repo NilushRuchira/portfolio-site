@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { languageNames, useStrings } from '@/lib/i18n';
 import { setMotion, useMotionChoice, type MotionChoice } from '@/lib/motion';
 import { deviceTimeZone, resetSettings, updateSettings, useClock, useSettings } from '@/lib/settings';
-import { languages, type ClockStyle, type TextSize, type Theme } from '@/lib/settings-choice';
+import { languages, type ClockStyle, type Style, type TextSize, type Theme } from '@/lib/settings-choice';
 
 const zoneName = (zone: string) => zone.replaceAll('_', ' ').replaceAll('/', ' / ');
 
@@ -92,6 +92,17 @@ export function Settings() {
           ]}
           onChange={(theme) => updateSettings({ theme })}
         />
+        <Choice<Style>
+          legend={s.style}
+          value={settings.style}
+          options={[
+            { value: 'classic', label: s.classic },
+            { value: 'native', label: s.native },
+            { value: 'glass', label: s.glass },
+          ]}
+          onChange={(style) => updateSettings({ style })}
+        />
+        <p className="-mt-2 text-sm text-soft">{s.styleNote}</p>
       </Section>
 
       <Section title={s.dateTime}>

@@ -19,7 +19,7 @@ export function TopBar({ shutDownTo }: { shutDownTo: '#top' | '/' }) {
   const project = projects.find((p) => projectKey(p.slug) === active);
 
   return (
-    <header className="flex h-11 flex-none items-center gap-1 bg-ink px-4 text-[15px] font-semibold text-white [--focus:var(--color-lime)] phone:px-1.5">
+    <header className="topbar flex h-11 flex-none items-center gap-1 bg-ink px-4 text-[15px] font-semibold text-white [--focus:var(--color-lime)] phone:px-1.5">
       <button type="button" onClick={() => open('about')} aria-label={t.aboutLabel} className={`${item} pl-1 text-[17px] font-extrabold tracking-[-0.02em] text-lime`}>
         NilushOS
       </button>

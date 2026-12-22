@@ -1,0 +1,173 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens. Every color, font, radius and curve the site uses is named here.
+  Tailwind turns each one into utilities: bg-lime, text-ink, font-mono, rounded-window, ease-out-expo.
+*/
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ink: #11163b;
+  --color-deep: #0a0e2a;
+  --color-lime: #d3f256;
+  --color-cobalt: #2f3ce0;
+  --color-mist: #ecedf2;
+  --color-coral: #ff6a55;
+  --color-soft: #51567a;
+  --color-line: #c6c9d6;
+  --color-slate: #dddfe8;
+  --color-dim: #a3a8cb;
+  --color-alert: #ff9a8a;
+  --color-warn: #ffd27a;
+
+  --font-sans: var(--font-archivo), Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-chip: 8px;
+  --radius-card: 10px;
+  --radius-window: 14px;
+  --radius-dock: 22px;
+  --radius-pill: 28px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-window: 0 0 0 2px var(--color-ink), 0 24px 60px -12px #0a0e2a88;
+
+  --text-caption: clamp(48px, 7vw, 108px);
+  --text-role: clamp(18px, 1.75vw, 26px);
+  --text-lead: 20px;
+  --text-title: clamp(30px, 6cqw, 46px);
+}
+
+/* phone: one program at a time. compact: the stacked hero and desktop, also used on tall tablets. */
+@custom-variant phone (@media (max-width: 719px));
+@custom-variant compact {
+  @media (max-width: 719px), (max-aspect-ratio: 4/5) {
+    @slot;
+  }
+}
+@custom-variant short-phone (@media (max-width: 719px) and (max-height: 760px));
+
+@layer base {
+  html {
+    background: var(--color-lime);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-lime);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--color-cobalt));
+    outline-offset: 3px;
+  }
+  * {
+    min-width: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* The address decides what shows, so this works before any script runs:
+   #desktop is the desktop, anything else the ride. Outside the layers, so that no utility can undo it. */
+.desktop:not([data-always]) {
+  display: none;
+}
+.desktop:target {
+  display: flex;
+}
+body:has(.desktop:target) .ride {
+  display: none;
+}
+
+@layer components {
+  /* Inside the machine the page turns dark. */
+  body {
+    transition: background-color 0.7s;
+  }
+  html:has(.ride[data-inside]),
+  html:has(.ride[data-inside]) body {
+    background: var(--color-ink);
+  }
+
+  /* The desktop comes into focus behind the falling code. */
+  .desktop[data-soft] .wallpaper,
+  .desktop[data-soft] .dock {
+    filter: blur(26px);
+  }
+  .desktop[data-clearing] .wallpaper,
+  .desktop[data-clearing] .dock {
+    filter: blur(0);
+    transition: filter 1.7s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  /* Windows cascade from the middle and always stay above the dock. Dragging writes left, top, width and height. */
+  .window {
+    --width: min(var(--w), 100% - 32px);
+    --height: min(var(--h), 100% - 110px);
+    position: absolute;
+    left: max(12px, 50% - var(--width) / 2 + var(--slot) * 30px - 40px);
+    top: max(8px, min(100% - 98px - var(--height), (100% - 90px - var(--height)) / 2 + var(--slot) * 22px - 30px));
+    width: var(--width);
+    height: var(--height);
+  }
+  .window[data-maximized='true'] {
+    inset: 0 0 100px !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  @media (max-width: 719px) {
+    .window {
+      inset: 0 0 74px !important;
+      width: auto !important;
+      height: auto !important;
+    }
+  }
+
+  .still {
+    position: absolute;
+    top: 65.7%;
+    left: 50%;
+    width: min(130.2svh, 98vw);
+    max-width: none;
+    height: auto;
+    transform: translate(-46.5%, -50%);
+  }
+  @media (max-width: 719px), (max-aspect-ratio: 4/5) {
+    .still {
+      top: 63.5%;
+      width: min(69.3svh, 154vw);
+      transform: translate(-38.7%, -50%);
+    }
+  }
+}
+
+@keyframes nod {
+  50% {
+    transform: translateY(6px);
+  }
+}

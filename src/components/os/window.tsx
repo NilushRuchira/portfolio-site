@@ -45,16 +45,37 @@ export function Window({ id, title, isReading, children }: WindowProps) {
     document.getElementById(`dock-${programOf(id)}`)?.focus();
   };
 
-  /** Follows the pointer by writing to the element directly, so moving a window never re-renders what is in it. */
+  /**
+   * Follows the pointer by writing to the element directly, so moving a window never re-renders what is in it.
+   * Dragging a maximized window by its title bar restores it first, keeping the bar under the pointer.
+   */
   const follow = (event: PointerEvent<HTMLElement>, kind: 'move' | 'resize') => {
     const box = element.current;
     const desk = box?.parentElement;
-    if (!box || !desk || state?.maximized || isPhone() || (event.target as Element).closest('button')) return;
+    if (!box || !desk || isPhone() || (event.target as Element).closest('button')) return;
+    if (state?.maximized && kind === 'resize') return;
     const handle = event.currentTarget;
     const from = { x: event.clientX, y: event.clientY, left: box.offsetLeft, top: box.offsetTop, width: box.offsetWidth, height: box.offsetHeight };
+    let restoring = Boolean(state?.maximized);
     handle.setPointerCapture(event.pointerId);
 
     const onMove = (e: globalThis.PointerEvent) => {
+      if (restoring) {
+        // A click is not a drag: wait until the pointer has really moved.
+        if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 5) return;
+        restoring = false;
+        const full = box.getBoundingClientRect();
+        const share = (from.x - full.left) / full.width;
+        const grabY = from.y - full.top;
+        // Restore at once, not on the next render, so the restored size can be measured now.
+        box.dataset.maximized = 'false';
+        maximize(id);
+        const deskBox = desk.getBoundingClientRect();
+        from.width = box.offsetWidth;
+        from.height = box.offsetHeight;
+        from.left = from.x - deskBox.left - from.width * share;
+        from.top = from.y - deskBox.top - grabY;
+      }
       const dx = e.clientX - from.x;
       const dy = e.clientY - from.y;
       if (kind === 'move') {
@@ -97,6 +118,9 @@ export function Window({ id, title, isReading, children }: WindowProps) {
     >
       <header
         onPointerDown={(event) => follow(event, 'move')}
+        onDoubleClick={(event) => {
+          if (!isPhone() && !(event.target as Element).closest('button')) maximize(id);
+        }}
         className={cn(
           'flex h-11 flex-none cursor-grab touch-none items-center pl-4 select-none active:cursor-grabbing phone:cursor-default',
           isActive ? 'bg-ink text-white [--focus:var(--color-lime)]' : 'bg-mist',
@@ -115,13 +139,14 @@ export function Window({ id, title, isReading, children }: WindowProps) {
           title={state?.maximized ? 'Restore' : 'Maximize'}
           onClick={() => maximize(id)}
         >
-          <LineIcon name="maximize" className="w-[15px]" />
+          <LineIcon name={state?.maximized ? 'restore' : 'maximize'} className="w-[15px]" />
         </button>
         <button type="button" className={cn(control, 'hover:bg-coral hover:text-ink')} aria-label={`Close ${title}`} title="Close" onClick={() => leave(close)}>
           <LineIcon name="close" className="w-[15px]" />
         </button>
       </header>
       <div
+        data-body
         className="@container min-h-0 flex-1 overflow-auto overscroll-contain focus-visible:-outline-offset-4"
         {...(isReading && { tabIndex: 0, role: 'region', 'aria-labelledby': titleId })}
       >

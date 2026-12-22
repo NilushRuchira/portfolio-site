@@ -12,6 +12,7 @@ const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4 } as const
 const shapes = {
   minimize: 'M5 18h14',
   maximize: 'M5 5h14v14H5z',
+  restore: 'M8 8h11v11H8zM5 15V5h10',
   close: 'm5 5 14 14M19 5 5 19',
   back: 'M15 4 7 12l8 8',
   forward: 'm9 4 8 8-8 8',

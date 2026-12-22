@@ -133,16 +133,24 @@ body:has(.desktop:target) .ride {
     width: var(--width);
     height: var(--height);
   }
+  /* Maximized fills the whole desktop; the dock floats above it and the content leaves room for it. */
   .window[data-maximized='true'] {
-    inset: 0 0 100px !important;
+    inset: 0 !important;
     width: auto !important;
     height: auto !important;
+  }
+  /* Text can scroll clear of the dock; apps such as the editor fill the window and leave the dock over them. */
+  .window[data-maximized='true'] > [data-body][role='region'] {
+    padding-bottom: 100px;
   }
   @media (max-width: 719px) {
     .window {
       inset: 0 0 74px !important;
       width: auto !important;
       height: auto !important;
+    }
+    .window[data-maximized='true'] > [data-body] {
+      padding-bottom: 0;
     }
   }
 

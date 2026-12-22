@@ -204,8 +204,12 @@ export function Ride({ still, intro = true }: { still: ReactNode; intro?: boolea
       </div>
       {!intro && (
         <>
-          {/* Black from the first paint, so the hero never shows before Linux starts. Without scripts there is no Linux to wait for. */}
-          <div aria-hidden="true" className="boot-cover fixed inset-0 z-[9999] bg-black" />
+          {/* There from the first paint, so the hero never shows before Linux starts. Without scripts there is no Linux to wait for. */}
+          <div aria-hidden="true" className="boot-cover fixed inset-0 z-[9999] grid place-items-center bg-[#05071a]">
+            <span className="grid size-14 animate-pulse place-items-center rounded-2xl bg-lime text-2xl font-extrabold text-[#11163b] shadow-[0_0_48px_#d3f25666]">
+              N
+            </span>
+          </div>
           <noscript>
             <style>{'.boot-cover{display:none}'}</style>
           </noscript>

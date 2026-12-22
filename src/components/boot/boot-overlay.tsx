@@ -86,27 +86,78 @@ export function BootOverlay({ mode, onDesktopFocus, onCovered, onDone }: BootOve
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [printed]);
 
+  const progress = Math.round((printed / bootLog.length) * 100);
+  const current = bootLog[printed - 1];
+
   return (
     <>
       {showLog && (
-        <div
-          ref={log}
-          className="fixed inset-0 z-[10000] overflow-hidden bg-black px-6 py-5 font-mono text-[clamp(12px,1.15vw,16px)] leading-normal font-medium wrap-anywhere whitespace-pre-wrap text-[#c9ccd6]"
-        >
+        <div className="fixed inset-0 z-[10000] flex flex-col overflow-hidden bg-[#05071a] font-mono text-[clamp(12px,1.05vw,15px)] leading-[1.7] font-medium text-[#d7dae8] [font-variant-ligatures:none]">
           <p className="sr-only" role="status">
             Linux is starting. NilushOS opens in a moment.
           </p>
-          {bootLog.slice(0, printed).map(({ at, text }) => (
-            <div key={text} aria-hidden="true">
-              {at === undefined ? (
-                <>
-                  [<b className="font-bold text-[#3be07a]">{'  OK  '}</b>] {text}
-                </>
-              ) : (
-                `[${at.toFixed(6).padStart(12)}] ${text}`
-              )}
+          {/* A soft glow from the screen's edges, and faint scan lines like an old monitor. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_70%_at_15%_0%,#2f3ce033,transparent_60%),radial-gradient(90%_60%_at_100%_100%,#d3f2561a,transparent_55%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,#ffffff06_0_1px,transparent_1px_3px)]"
+          />
+
+          <header aria-hidden="true" className="relative flex items-center justify-between gap-4 px-[clamp(18px,3vw,40px)] pt-[clamp(16px,3vh,28px)]">
+            <div className="flex items-center gap-3">
+              <span className="grid size-8 place-items-center rounded-lg bg-lime font-sans text-base font-extrabold text-[#11163b] shadow-[0_0_24px_#d3f25655]">
+                N
+              </span>
+              <span className="font-sans text-lg font-bold tracking-[-0.02em] text-white">NilushOS</span>
             </div>
-          ))}
+            <span className="text-[#6b7099] phone:hidden">tty1 · linux 6.12.0-nilush · x86_64</span>
+          </header>
+
+          <div
+            ref={log}
+            aria-hidden="true"
+            className="relative min-h-0 flex-1 overflow-hidden px-[clamp(18px,3vw,40px)] py-4 wrap-anywhere whitespace-pre-wrap [mask-image:linear-gradient(to_bottom,transparent,#000_22%)]"
+          >
+            <div className="flex min-h-full flex-col justify-end">
+              {bootLog.slice(0, printed).map(({ at, text }, i) => (
+                <div key={text} className="animate-[boot-line_.28s_ease-out]">
+                  {at === undefined ? (
+                    <>
+                      <span className="text-[#6b7099]">[</span>
+                      <b className="font-bold text-[#3be07a] [text-shadow:0_0_10px_#3be07a88]">{'  OK  '}</b>
+                      <span className="text-[#6b7099]">]</span> {text}
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[#6b7099]">[{at.toFixed(6).padStart(12)}]</span> {text}
+                    </>
+                  )}
+                  {i === printed - 1 && (
+                    <span className="ml-1 inline-block h-[1.1em] w-[0.6em] translate-y-[0.2em] animate-[boot-caret_1s_steps(1)_infinite] bg-lime" />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <footer aria-hidden="true" className="relative px-[clamp(18px,3vw,40px)] pt-2 pb-[clamp(20px,4vh,36px)] pr-[max(clamp(18px,3vw,40px),120px)]">
+            <div className="mb-3 flex items-baseline justify-between gap-4">
+              <span className="truncate text-[#a3a8cb]">
+                {progress < 100 ? (current?.at === undefined ? 'Starting services' : 'Loading the kernel') : 'Opening NilushOS'}
+                <span className="text-[#6b7099]"> …</span>
+              </span>
+              <span className="font-bold text-lime tabular-nums">{progress}%</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-[#ffffff14]">
+              <div
+                className="h-full rounded-full bg-[linear-gradient(90deg,#2f3ce0,#19e36b,#d3f256)] shadow-[0_0_16px_#d3f25688] transition-[width] duration-300 ease-out"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </footer>
         </div>
       )}
       <canvas ref={canvas} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[10001] size-full" />
